@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, 'LTS-*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: [ "3.10", "3.11", "3.12", "3.13" ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      # Installs the package + its dependency, the binding. NOTE: requires dsviper
+      # >= 1.2.18 on PyPI (the trans-type total order the sort tests ride). Until 1.2.18
+      # ships, this resolves to nothing and the gate stays red — by design.
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Test
+        run: python -m unittest discover -s tests -v

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dsviper-query"
+version = "0.1.0"
+description = "Consumer-side query layer over the dsviper binding — native Python functional chaining over the Viper value model, a fluent Query, and a Mongo-like match() filter. No bridges: Viper values carry __eq__/__hash__/__lt__, so set/dict/sorted operate on them directly."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Digital Substrate" }]
+keywords = ["dsviper", "viper", "query", "linq", "mongo", "functional"]
+dependencies = ["dsviper>=1.2.18"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/digital-substrate/dsviper-query#readme"
+Repository = "https://github.com/digital-substrate/dsviper-query"
+Issues = "https://github.com/digital-substrate/dsviper-query/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dsviper_query"]
+
+[tool.hatch.build.targets.sdist]
+include = ["dsviper_query", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
