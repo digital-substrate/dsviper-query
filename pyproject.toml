@@ -12,7 +12,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Digital Substrate" }]
 keywords = ["dsviper", "viper", "query", "linq", "mongo", "functional"]
-dependencies = ["dsviper>=1.2.18"]
+dependencies = ["dsviper>=1.2.23"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
