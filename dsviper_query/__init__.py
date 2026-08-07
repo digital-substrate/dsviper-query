@@ -13,6 +13,7 @@ from .source import query, rows
 from .order import compare_values
 from .verbs import distinct, order_by, group_by, join, union, intersect, except_, to_dict
 from .match import match, get_field, MISSING
+from .tagged import to_tagged, predicate, no_key_field
 from .fluent import from_, Query
 
 __all__ = [
@@ -20,5 +21,6 @@ __all__ = [
     "compare_values",
     "distinct", "order_by", "group_by", "join", "union", "intersect", "except_", "to_dict",
     "match", "get_field", "MISSING",
+    "to_tagged", "predicate", "no_key_field",
     "from_", "Query",
 ]
