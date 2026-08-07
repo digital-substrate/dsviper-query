@@ -19,7 +19,7 @@ construction instead of by a rule someone has to remember.
 """
 import re
 
-from .order import compare_values
+from .order import kind_of, ordered
 
 # Distinguishes an ABSENT field from a present None (JS undefined vs null). get_field
 # returns MISSING on a miss; $exists / order comparisons key off it.
@@ -31,8 +31,15 @@ _LEAF_OPS = frozenset(["eq", "ne", "gt", "gte", "lt", "lte", "in", "nin", "exist
 # MARK: - value semantics (native `==`, type-aware)
 
 def _values_equal(a, b):
-    if a is MISSING or b is MISSING:
-        return a is b
+    # An absent field and a nil one are the same answer to "is this set?", so `{"a": None}`
+    # matches a document without `a` — a Viper optional left unset IS nil.
+    if a is MISSING or a is None or b is MISSING or b is None:
+        return (a is MISSING or a is None) and (b is MISSING or b is None)
+    ka, kb = kind_of(a), kind_of(b)
+    if "viper" in (ka, kb):
+        return a == b          # a wrapped value's own relation is authoritative
+    if ka != kb:
+        return False           # True is not 1 here, whatever Python thinks
     return a == b
 
 
@@ -152,14 +159,16 @@ def to_tagged(spec):
 
 # MARK: - tagged tree -> predicate
 
+# Membership walks the operand rather than hashing it into a set: a document field can
+# be a list or a dict, which no set will hold, and a filter must answer instead of raising.
 def _op_in(operand):
-    tokens = set(_iterable_operand("$in", operand))
-    return lambda value: value in tokens
+    values = list(_iterable_operand("$in", operand))
+    return lambda value: any(_values_equal(value, v) for v in values)
 
 
 def _op_nin(operand):
-    tokens = set(_iterable_operand("$nin", operand))
-    return lambda value: value not in tokens
+    values = list(_iterable_operand("$nin", operand))
+    return lambda value: not any(_values_equal(value, v) for v in values)
 
 
 def _op_regex(operand):
@@ -182,13 +191,26 @@ def _present(value):
     return value is not MISSING and value is not None
 
 
+def _order_test(accept):
+    """An order operator: the field must be present, and the two values must actually be
+    ordered. Unrelated kinds exclude the document — they never take a position."""
+    def build(operand):
+        def test(value):
+            if not _present(value):
+                return False
+            c = ordered(value, operand)
+            return c is not None and accept(c)
+        return test
+    return build
+
+
 _TESTS = {
     "eq": lambda operand: lambda value: _values_equal(value, operand),
     "ne": lambda operand: lambda value: not _values_equal(value, operand),
-    "gt": lambda operand: lambda value: _present(value) and compare_values(value, operand) > 0,
-    "gte": lambda operand: lambda value: _present(value) and compare_values(value, operand) >= 0,
-    "lt": lambda operand: lambda value: _present(value) and compare_values(value, operand) < 0,
-    "lte": lambda operand: lambda value: _present(value) and compare_values(value, operand) <= 0,
+    "gt": _order_test(lambda c: c > 0),
+    "gte": _order_test(lambda c: c >= 0),
+    "lt": _order_test(lambda c: c < 0),
+    "lte": _order_test(lambda c: c <= 0),
     "in": _op_in,
     "nin": _op_nin,
     "exists": lambda operand: lambda value: (value is not MISSING) == bool(operand),
