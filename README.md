@@ -89,6 +89,26 @@ operator and a plain key (a typo'd `$op`), or an ill-typed operand (`$and`/`$or`
 list, `$in`/`$nin` an iterable, `$where` a callable). An absent field never matches an order
 comparison (`$gt`/`$gte`/`$lt`/`$lte`); use `$exists` to test presence.
 
+**One divergence from Mongo, and it is deliberate: an array field is compared as a whole,
+never element by element.** In Mongo, a field holding an array is tested twice — against the
+array itself AND against each of its elements — so `{"tags": "b"}` matches
+`{"tags": ["a", "b"]}`. Here it does not; only `{"tags": ["a", "b"]}` does.
+
+That generosity exists because Mongo has no schema and cannot know whether `tags` holds a
+word or a list of words, so it tries both. It costs more than it looks: `{"scores":
+{"$gt": 90, "$lt": 60}}` matches `{"scores": [50, 95]}` in Mongo, each condition satisfied by
+a DIFFERENT element — which is why `$elemMatch` had to be invented, and why adopting the rule
+without it would import the trap and leave out the remedy.
+
+So a spec that means to reach inside a collection says so explicitly — with a per-field
+`$where`, or with a callable spec (`$where` is not a top-level combinator here; a whole-document
+predicate IS the callable form):
+
+```python
+match({"tags": {"$where": lambda tags: "b" in tags}})   # per field
+match(lambda doc: "b" in doc["tags"])                   # whole document
+```
+
 The ambition is deliberately minimal: the operators above, the combinators, and a `$where`
 escape hatch — no `$options`, `$elemMatch`, `$size`, or `$type`. Reach for a `$where` (or a
 plain predicate) beyond that.
