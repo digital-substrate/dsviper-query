@@ -4,7 +4,7 @@ A consumer-side query layer over the [`dsviper`](https://pypi.org/project/dsvipe
 It adds **nothing to the binding** — native Python functional tools (generators, `itertools`,
 comprehensions, `sorted`/`set`/`dict`) are already expressive over the Viper value model.
 
-Unlike its Node twin [`@digitalsubstrate/dsviper-query`](https://www.npmjs.com/package/@digitalsubstrate/dsviper-query),
+Unlike its Node twin [`dsviper-node-query`](https://github.com/digital-substrate/dsviper-node-query),
 this package needs **no bridges**. Viper values carry `__eq__`/`__hash__`/`__lt__`, so
 `set`/`dict`/`sorted` operate on them **directly** — value-identity and ordering come for
 free (there is no `canonicalKey`/`hashKey`, which the JS side must supply because `Map`/`Set`
@@ -135,6 +135,20 @@ store can change between `keys()` and `get()`. To query live state, snapshot fir
 
 - Python **>= 3.10**.
 - `dsviper` **>= 1.2.18** (the trans-type total order that `order_by` / `$gt` ride).
+
+## Install
+
+**Not on PyPI yet.** The package is complete and its suite runs on every push, but it is
+published nowhere: a registry entry carries obligations — a version line, deprecations,
+issues — and there is no consumer yet to owe them to. It will be released when one needs an
+install rather than a clone.
+
+Until then, consume it from a checkout, as its own siblings do:
+
+```bash
+git clone https://github.com/digital-substrate/dsviper-query.git
+pip install -e ./dsviper-query          # or put it on PYTHONPATH
+```
 
 ## Status
 
