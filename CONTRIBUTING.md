@@ -37,7 +37,7 @@ snapshot at this layer); snapshot to a `CommitState` first.
 
 ## Requirements
 
-Python >= 3.10; `dsviper` >= 1.2.18.
+Python >= 3.10; `dsviper` >= 1.2.23.
 
 ## License
 

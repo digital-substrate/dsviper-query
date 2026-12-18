@@ -134,7 +134,8 @@ store can change between `keys()` and `get()`. To query live state, snapshot fir
 ## Requirements
 
 - Python **>= 3.10**.
-- `dsviper` **>= 1.2.18** (the trans-type total order that `order_by` / `$gt` ride).
+- `dsviper` **>= 1.2.23** (an immutable `CommitState`; the trans-type total order that `order_by` /
+  `$gt` ride dates from 1.2.18).
 
 ## Install
 

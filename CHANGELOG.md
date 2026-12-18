@@ -34,4 +34,5 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 ### Requirements
 
 - Python >= 3.10.
-- `dsviper` >= 1.2.18 (the trans-type total order that `order_by` / `$gt` ride).
+- `dsviper` >= 1.2.23 (an immutable `CommitState`; the trans-type total order that `order_by` /
+  `$gt` ride dates from 1.2.18).
